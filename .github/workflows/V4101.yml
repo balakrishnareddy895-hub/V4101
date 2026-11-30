@@ -38,28 +38,17 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.9'
 
       - name: Locate or Extract Project and Build APK
         run: |
-          echo "=== Repository Contents ==="
-          ls -la
-
-          # If a zip archive was uploaded instead of extracted folders, unzip it
           ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
           if [ -n "$ZIP_FILE" ]; then
             echo "Found zip file $ZIP_FILE, extracting..."
             unzip -q "$ZIP_FILE" -d extracted_project
           fi
 
-          # Locate settings.gradle or build.gradle
           SETTINGS_FILE=$(find . -name "settings.gradle*" | head -n 1)
-          if [ -z "$SETTINGS_FILE" ]; then
-            echo "ERROR: No Gradle project found anywhere in the repository!"
-            find . -maxdepth 4
-            exit 1
-          fi
-
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
           echo "Building project in: $PROJECT_DIR"
           cd "$PROJECT_DIR"
