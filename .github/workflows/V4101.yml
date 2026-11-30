@@ -52,6 +52,39 @@ jobs:
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
           echo "Building project in: $PROJECT_DIR"
           cd "$PROJECT_DIR"
+
+          # Generate a valid dummy google-services.json if missing
+          if [ ! -f "app/google-services.json" ]; then
+            echo "google-services.json not found. Generating placeholder for CI build..."
+            PKG_NAME=$(grep -m 1 'applicationId' app/build.gradle* | sed -E 's/.*["'\'']([^"'\'']+)["'\''].*/\1/')
+            PKG_NAME=${PKG_NAME:-"com.vynzo.social"}
+            cat <<EOF > app/google-services.json
+          {
+            "project_info": {
+              "project_number": "123456789000",
+              "project_id": "vynzo-ci-placeholder",
+              "storage_bucket": "://appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:123456789000:android:1234567890abcdef",
+                  "android_client_info": {
+                    "package_name": "$PKG_NAME"
+                  }
+                },
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyDummyKeyForCIBuildOnly1234567890"
+                  }
+                ]
+              }
+            ],
+            "configuration_version": "1"
+          }
+          EOF
+          fi
+
           gradle testDebugUnitTest
           gradle assembleDebug
 
